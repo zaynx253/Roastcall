@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<title>ROASTCALL 🎅 Joulupukki Edition</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0d12;--panel:#191920;--line:#34343e;--red:#c92336;--gold:#e7bd69;--muted:#b7b5bf;--white:#fff}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% -10%,#57202a 0,#171016 38%,#0d0d12 75%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--white);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{width:min(680px,100%);margin:0 auto;padding:18px 14px 24px}
+header{text-align:center;padding:8px 8px 18px}.santa{font-size:64px;line-height:1.15;filter:drop-shadow(0 5px 16px #0009)}.logo{font-size:clamp(34px,10vw,52px);font-weight:1000;letter-spacing:2px;line-height:1.05}.logo span{color:#ff5969}.edition{margin-top:8px;color:#e8c98c;font-size:12px;letter-spacing:2px;font-weight:800;text-transform:uppercase}
+.card{background:linear-gradient(155deg,#202027f5,#141419f7);border:1px solid #49404a;border-radius:24px;padding:17px;box-shadow:0 18px 60px #0008}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}.dot{width:9px;height:9px;border-radius:50%;background:#777}.dot.live{background:#45d49b;box-shadow:0 0 12px #45d49b}
+.intro{font-size:14px;line-height:1.45;color:#d6d3dc;margin:12px 0 14px}
+.wave{height:62px;display:flex;align-items:center;justify-content:center;gap:4px;margin:2px 0 12px}.wave i{display:block;width:4px;height:12px;border-radius:8px;background:linear-gradient(#ff6574,#b7192d)}.wave.active i{animation:pulse .65s ease-in-out infinite alternate}.wave i:nth-child(3n){animation-delay:.15s}.wave i:nth-child(4n){animation-delay:.3s}@keyframes pulse{to{height:48px}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{min-height:50px;border:0;border-radius:15px;padding:12px 14px;font:700 15px system-ui;cursor:pointer;touch-action:manipulation}.primary{background:linear-gradient(135deg,#e33649,#a81427);color:white;box-shadow:0 7px 20px #9f162a44}.secondary{background:#30303a;color:#fff;border:1px solid #4a4a56}.btn:disabled{opacity:.42}
+.field{display:flex;flex-direction:column;gap:7px;margin:15px 0 10px}.field label{font-size:12px;color:var(--muted);font-weight:700}select,input{width:100%;min-height:48px;padding:12px 13px;border:1px solid #44444f;border-radius:13px;background:#101016;color:#fff;font:inherit;outline:none}select:focus,input:focus{border-color:#e34a5b}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:34dvh;min-height:120px;overflow:auto;padding:12px 2px 4px;scroll-behavior:smooth}.msg{padding:12px 14px;border-radius:16px;max-width:90%;font-size:14px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#30232a;border:1px solid #64404a}.you{align-self:flex-end;background:#4b1821;border:1px solid #823441}.speaker{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#e7bd69;font-weight:900;margin-bottom:4px}
+.compose{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;margin-top:12px}.compose .send{grid-column:1/-1}.mic{font-size:20px;padding:0}
+.notice{font-size:11px;line-height:1.5;color:#aaa7b2;margin:14px 2px 0}.notice strong{color:#eee}
+@media(min-width:560px){main{padding-top:30px}.card{padding:23px}.chat{max-height:390px}.compose{grid-template-columns:minmax(0,1fr) 54px auto}.compose .send{grid-column:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="santa" aria-hidden="true">🎅🏻</div>
+ <div class="logo">ROAST<span>CALL</span></div>
+ <div class="edition">🎄 VIHAINEN JOULUPUKKI EDITION 🎄</div>
+</header>
+<section class="card">
+ <div class="status"><span class="dot" id="dot"></span><span id="status">Pukki odottaa. Älä viivyttele.</span></div>
+ <p class="intro">HO HO HOO! Täällä puhuu Korvatunturin kärttyisin joulupukki. Aloita testipuhelu ja kokeile, kestääkö pokkasi.</p>
+ <div class="wave" id="wave" aria-hidden="true"></div>
+ <div class="actions">
+  <button class="btn primary" id="start">🎄 Aloita puhelu</button>
+  <button class="btn secondary" id="end" disabled>⏹ Lopeta puhelu</button>
+ </div>
+ <div class="field"><label for="style">Pukin kärttyisyys</label>
+  <select id="style">
+   <option value="grumpy">Vanha vihainen pukki</option>
+   <option value="sarcastic">Sarkastinen pukki</option>
+   <option value="mild">Lempeästi kärttyinen pukki</option>
+  </select>
+ </div>
+ <div class="chat" id="chat" aria-live="polite">
+  <div class="msg bot"><div class="speaker">Joulupukki</div>HO HO HOO! Mitä sinä siinä vielä odotat? Käynnistä puhelu, niin katsotaan onko tontuilla ollut aihetta valittaa sinusta tänä vuonna.</div>
+ </div>
+ <div class="compose">
+  <input id="message" placeholder="Vastaa joulupukille..." autocomplete="off" enterkeyhint="send">
+  <button class="btn secondary mic" id="mic" aria-label="Sanele viesti" title="Sanele viesti">🎙️</button>
+  <button class="btn primary send" id="send">Lähetä pukille</button>
+ </div>
+ <p class="notice"><strong>Huom:</strong> Tämä on selaimessa toimiva testipuhelu, ei oikea puhelu puhelinnumeroon. Puheominaisuudet riippuvat selaimesta. Pukin naljailu on tarkoitettu hyväntahtoiseksi huumoriksi. Voit lopettaa testin milloin tahansa.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), chat=$('chat'), start=$('start'), end=$('end'), input=$('message');
+let active=false, recognition=null, listening=false;
+$('wave').innerHTML=Array.from({length:23},()=>'<i></i>').join('');
+function setStatus(s,live=false){$('status').textContent=s;$('dot').classList.toggle('live',live);$('wave').classList.toggle('active',live)}
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;if(who==='bot'){const label=document.createElement('div');label.className='speaker';label.textContent='Joulupukki';el.appendChild(label)}el.appendChild(document.createTextNode(text));chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
+function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fi-FI';u.rate=.88;u.pitch=.78;u.volume=1;const voices=speechSynthesis.getVoices();const fi=voices.find(v=>v.lang.toLowerCase().startsWith('fi'));if(fi)u.voice=fi;speechSynthesis.speak(u)}
+const replies={
+ grumpy:[
+ 'No voi Petterin punainen nenä sentään! Tuollako sinä ajattelit tehdä vaikutuksen? Tontutkin osaavat paremmin.',
+ 'Kuulehan nyt, minä olen jakanut lahjoja satoja vuosia, enkä ole kuullut noin hataraa selitystä sitten vuoden 1842.',
+ 'Kirjasin tämän ylös. Mustaan kirjaan. Ja käytin siihen oikein isoa kynää.',
+ 'HO HO HOO! Tontut kysyivät, voiko tämän keskustelun vaihtaa lahjapaperiin. Paperista olisi enemmän hyötyä.',
+ 'Minun poroni seisovat hangessa ja odottavat. Niilläkin on tällä hetkellä parempia ajatuksia kuin sinulla.',
+ 'No niin, nyt ryhdistäydytään! Jopa lahjasäkki on täynnä enemmän sisältöä.'
+ ],
+ sarcastic:[
+ 'Vau. Tontut ovat varmasti aivan haltioissaan. Tai sitten ne vain haukottelevat.',
+ 'Tuossa oli yritystä. Ei tosin vielä onnistumista, mutta yritystä.',
+ 'Kirjoitan tämän joulun ihmeiden listalle. Lista on tosin tyhjä.',
+ 'Erinomaista. Melkein yhtä vakuuttavaa kuin poro ilman sarvia.'
+ ],
+ mild:[
+ 'No no, yritetäänpä uudestaan. Minä olen vanha, mutta en sentään kuuro.',
+ 'HO HO HOO! Sinulla on vielä harjoiteltavaa, mutta joulumieltä löytyy ehkä taskunpohjalta.',
+ 'Tontut lähettävät terveisiä. Ne kehottivat sinua yrittämään vähän kovemmin.'
+ ]}
+function answer(text){
+ const t=text.toLowerCase(), mode=$('style').value;
+ if(/lopeta|riittää|riittaa|en halua|stop/.test(t))return 'Selvä! Pukki sulkee puhelun. Muista käyttäytyä nätisti, tai tontut kirjoittavat taas raportin. Hyvää joulua!';
+ if(/moi|terve|hei/.test(t))return 'No terve terve! HO HO HOO! Tulit sentään ajoissa. Joulupukin aikataulu ei odota ketään.';
+ if(/lahja|lahjoja|toive/.test(t))return 'Lahjatoiveita taas? Minun pitäisi ensin nähdä vähän näyttöä hyvästä käytöksestä. Tontut eivät kirjoita raportteja huvikseen.';
+ if(/por|petteri/.test(t))return 'Älä sinä minun poroistani huolehdi! Petteri tekee työnsä paremmin kuin moni täällä ruudun toisella puolella.';
+ if(/kuka olet|kuka sä olet|kuka sinä/.test(t))return 'Minä olen joulupukki, Korvatunturin pomo ja tonttujen työvuorovastaava. Ja juuri nyt olen vähän pettynyt.';
+ if(/haista|tyhmä|tyhma|idiootti/.test(t))return 'Kas kas, sanavarasto löytyi lahjasäkin pohjalta. Yritäpä uudestaan, mutta käytä tällä kertaa ajatusta.';
+ const a=replies[mode];return a[Math.floor(Math.random()*a.length)];
+}
+function sendMessage(){const text=input.value.trim();if(!active||!text)return;input.value='';add(text,'you');const response=answer(text);setTimeout(()=>{if(!active)return;add(response,'bot');speak(response);if(/sulkee puhelun/.test(response))endCall(false)},300)}
+function endCall(announce=true){if(!active)return;active=false;start.disabled=false;end.disabled=true;if(recognition&&listening){try{recognition.stop()}catch(e){}}listening=false;if('speechSynthesis'in window)speechSynthesis.cancel();setStatus('Puhelu päättynyt. Pukki palaa Korvatunturille.');if(announce)add('Puhelu päättyi. Hyvää joulua!','bot')}
+start.onclick=()=>{if(active)return;active=true;start.disabled=true;end.disabled=false;setStatus('Pukki linjoilla. Kuuntele tarkasti.',true);const hello='HO HO HOO! No vihdoinkin! Täällä joulupukki. Kerrohan, mitä asiaa? Minulla on tonttujen raportit tässä pöydällä.';add(hello,'bot');speak(hello)};
+end.onclick=()=>endCall(true);
+$('send').onclick=sendMessage;input.addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){recognition=new SR();recognition.lang='fi-FI';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=e=>{input.value=e.results[0][0].transcript;listening=false;setStatus('Pukki odottaa vastaustasi.',true);sendMessage()};recognition.onerror=()=>{listening=false;setStatus('Puhe ei tunnistunut. Kirjoita viesti.',active)};recognition.onend=()=>{listening=false;if(active&&$('status').textContent==='Kuuntelen...')setStatus('Pukki odottaa vastaustasi.',true)}}
+else $('mic').disabled=true;
+$('mic').onclick=()=>{if(!active){add('Käynnistä ensin testipuhelu, senkin hätäilijä.','bot');return}if(!recognition){add('Tämä selain ei tue puheentunnistusta. Kirjoita viesti tekstikenttään.','bot');return}try{listening=true;setStatus('Kuuntelen...',true);recognition.start()}catch(e){listening=false;setStatus('Mikrofoni on jo käytössä.',true)}};
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{};
+</script>
+</body>
+</html>
